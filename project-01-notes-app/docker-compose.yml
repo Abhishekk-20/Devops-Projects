@@ -1,0 +1,47 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: notes-frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
+    networks: [frontend-net]
+    healthcheck:                                          
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3                                         
+
+  backend:
+    build: ./backend
+    image: j/notes-backend:1.0
+    container_name: notes-backend
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [frontend-net, backend-net]
+  db:
+    image: postgres:16-alpine
+    container_name: notes-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks: [backend-net]
+volumes:
+  db-data:
+
+networks:
+  frontend-net:
+  backend-net:
