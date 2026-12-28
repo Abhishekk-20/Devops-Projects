@@ -28,14 +28,14 @@ can be started with a Compose profile.
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | HTML, CSS, JavaScript, Nginx |
-| Backend | Node.js, 【entity-Express¦canonical_name=Express】 |
-| Database | PostgreSQL 16 |
-| Containers | Docker, Docker Compose |
-| Monitoring | Prometheus, Grafana |
-| Registry | Docker Hub abishekk20/notes-app:1.0 |
+| Layer      | Technology                                         |
+| ---------- | -------------------------------------------------- |
+| Frontend   | HTML, CSS, JavaScript, Nginx                       |
+| Backend    | Node.js, 【entity-Express¦canonical_name=Express】 |
+| Database   | PostgreSQL 16                                      |
+| Containers | Docker, Docker Compose                             |
+| Monitoring | Prometheus, Grafana                                |
+| Registry   | Docker Hub abishekk20/notes-app:1.0                |
 
 ## Features
 
@@ -198,15 +198,15 @@ grafana/provisioning/dashboards/dashboard.yml:
 grafana/dashboards/notes-app.json contains dashboard
 Notes App Monitoring with panels:
 
-| Panel | PromQL |
-|---|---|
-| Backend Up | up{job="notes-backend"} |
-| HTTP Requests / min | sum(rate(http_requests_total))*60 |
-| Backend Uptime | process_uptime_seconds |
-| Backend Memory | process_memory_bytes |
-| Requests by Status | sum by (status) (rate(http_requests_total)) |
+| Panel               | PromQL                                      |
+| ------------------- | ------------------------------------------- |
+| Backend Up          | up{job="notes-backend"}                     |
+| HTTP Requests / min | sum(rate(http_requests_total))\*60          |
+| Backend Uptime      | process_uptime_seconds                      |
+| Backend Memory      | process_memory_bytes                        |
+| Requests by Status  | sum by (status) (rate(http_requests_total)) |
 
-Use  in rate queries.  gave No data because Prometheus
+Use in rate queries. gave No data because Prometheus
 scrapes every 15 seconds.
 
 ### Monitoring Step 4: Compose services with profile
@@ -321,13 +321,13 @@ App keeps running. Start again with profile up command.
 
 ## API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/notes | List notes |
-| POST | /api/notes | Create note |
-| DELETE | /api/notes/:id | Delete note |
-| GET | /api/health | Backend and DB health |
-| GET | /metrics | Prometheus metrics, internal |
+| Method | Endpoint       | Description                  |
+| ------ | -------------- | ---------------------------- |
+| GET    | /api/notes     | List notes                   |
+| POST   | /api/notes     | Create note                  |
+| DELETE | /api/notes/:id | Delete note                  |
+| GET    | /api/health    | Backend and DB health        |
+| GET    | /metrics       | Prometheus metrics, internal |
 
 ## Project Structure
 
@@ -343,16 +343,23 @@ App keeps running. Start again with profile up command.
 
 ## Problems I Faced
 
-- Local PostgreSQL already using port 5432, so DB port not exposed.
-- Frontend healthcheck failed with localhost, fixed using 127.0.0.1.
-- Nginx crashed when upstream not ready, fixed with Docker DNS resolver.
-- Notes had only title, added content column with safe migration.
-- YAML indentation broke Prometheus and Grafana config files.
-- Grafana panels No data, fixed PromQL rate range to .
-- Copy-paste dropped  brackets repeatedly, fixed with python chr codes.
-- Removing a service with regex deleted monitoring from Compose,
-  restored full Compose file and verified with docker compose config.
-- .env must never be committed, only .env.example.
+- **Container kept restarting / exited after `docker compose up`.**
+  - Answer: Checked logs with `docker compose logs <service> --tail=50`.
+  - Frontend error was `host not found in upstream`.
+  - Fixed with Docker DNS resolver `127.0.0.11` in nginx.conf and correct `depends_on` order.
+  - Rebuilt with `docker compose up -d --build` and verified with `docker compose ps`.
+
+- **Grafana container restarting and dashboard panels showing No data.**
+  - Answer: Logs showed YAML error in dashboard provisioning file.
+  - Fixed indentation in `grafana/provisioning/dashboards/dashboard.yml`.
+  - Panels No data fixed by changing PromQL to `rate(http_requests_total[5m])`.
+  - Restarted Grafana and verified with `curl http://localhost:3001/api/health`.
+- **Docker service fails to start / containers not starting.**
+  - Answer: Checked Docker service status with `systemctl status docker`.
+  - Checked logs with `journalctl -u docker --tail=50`.
+  - Restarted Docker service with `sudo systemctl restart docker`.
+  - Verified with `docker ps` and `docker compose version`.
+  - Then started project again with `docker compose up -d --build`.
 
 ## What I Learned
 
