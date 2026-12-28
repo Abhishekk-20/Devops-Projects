@@ -201,10 +201,10 @@ Notes App Monitoring with panels:
 | Panel               | PromQL                                      |
 | ------------------- | ------------------------------------------- |
 | Backend Up          | up{job="notes-backend"}                     |
-| HTTP Requests / min | sum(rate(http_requests_total))\*60          |
+| HTTP Requests / min | sum(rate(http_requests_total[5m]))\*60          |
 | Backend Uptime      | process_uptime_seconds                      |
 | Backend Memory      | process_memory_bytes                        |
-| Requests by Status  | sum by (status) (rate(http_requests_total)) |
+| Requests by Status  | sum by (status) (rate(http_requests_total[5m])) |
 
 Use in rate queries. gave No data because Prometheus
 scrapes every 15 seconds.
